@@ -1,11 +1,11 @@
 import express from "express";
 import { registerUser, loginUser } from "../controllers/authController.js";
 import middleware from "../Middleware/UserMiddleware.js";
-import { loginIpLimiter, loginAccountLimiter } from "../Middleware/rateLimiter.js";
+import { loginIpLimiter, loginAccountLimiter, signupIpLimiter } from "../Middleware/rateLimiter.js";
 
 const router = express.Router();
 
-router.post("/signup", registerUser);
+router.post("/signup", signupIpLimiter, registerUser);
 
 router.post("/login", loginIpLimiter, loginAccountLimiter, loginUser);
 

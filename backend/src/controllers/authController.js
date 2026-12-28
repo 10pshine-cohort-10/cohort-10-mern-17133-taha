@@ -4,7 +4,7 @@ import jwt from "jsonwebtoken";
 
 export async function registerUser(req, res) {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password } = req.body ?? {};
 
     // Input Validation
     if (
@@ -73,7 +73,7 @@ export async function registerUser(req, res) {
 
 export async function loginUser(req, res) {
   try {
-    const { email, password } = req.body;
+    const { email, password } = req.body ?? {};
 
     // Input Validation
     if (
