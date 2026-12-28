@@ -6,10 +6,34 @@ export async function registerUser(req, res) {
   try {
     const { name, email, password } = req.body;
 
-    const user = await User.findOne({ email });
+    // Input Validation
+    if (
+      typeof name !== "string" ||
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !name.trim() ||
+      !email.trim() ||
+      !password.trim()
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: "Name, email and password are required",
+      });
+    }
+
+    if (password.length < 8) {
+      return res.status(400).json({
+        success: false,
+        message: "Password must be at least 8 characters long",
+      });
+    }
+
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({ email: normalizedEmail });
 
     if (user) {
-      return res.status(401).json({
+      return res.status(409).json({
         success: false,
         message: "User already exists",
       });
@@ -18,20 +42,29 @@ export async function registerUser(req, res) {
     const hashPassword = await bcrypt.hash(password, 10);
 
     const newUser = new User({
-      name,
-      email,
+      name: name.trim(),
+      email: normalizedEmail,
       password: hashPassword,
     });
 
     await newUser.save();
 
-    res.status(200).json({
+    return res.status(201).json({
       success: true,
       message: "Account created successfully",
     });
   } catch (error) {
+    // Handle duplicate email race conditions
+    if (error.code === 11000) {
+      return res.status(409).json({
+        success: false,
+        message: "User already exists",
+      });
+    }
+
     console.error("Error in signup controller:", error);
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
       message: "Error adding user",
     });
@@ -42,14 +75,22 @@ export async function loginUser(req, res) {
   try {
     const { email, password } = req.body;
 
-    if (!email || !password) {
+    // Input Validation
+    if (
+      typeof email !== "string" ||
+      typeof password !== "string" ||
+      !email.trim() ||
+      !password.trim()
+    ) {
       return res.status(400).json({
         success: false,
         message: "Email and password are required",
       });
     }
 
-    const user = await User.findOne({ email });
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({ email: normalizedEmail });
 
     if (!user) {
       return res.status(401).json({
@@ -73,12 +114,12 @@ export async function loginUser(req, res) {
 
     res.cookie("token", token, {
       httpOnly: true,
-      maxAge: 1800000, // 30 minutes in milliseconds
+      maxAge: 30 * 60 * 1000, // 30 minutes, easy notation to change
       secure: true,
       sameSite: "none",
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       user: {
         name: user.name,
@@ -88,7 +129,8 @@ export async function loginUser(req, res) {
     });
   } catch (error) {
     console.error("Error in login controller:", error);
-    res.status(500).json({
+
+    return res.status(500).json({
       success: false,
       message: "Error in login",
     });

@@ -1,8 +1,5 @@
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
-import dotenv from "dotenv";
-
-dotenv.config();
 
 const middleware = async (req, res, next) => {
   try {
@@ -36,7 +33,8 @@ const middleware = async (req, res, next) => {
       email: user.email,
     };
     req.user = newUser;
-    next();
+
+    return next();
   } catch (error) {
     if (
       error.name === "JsonWebTokenError" ||

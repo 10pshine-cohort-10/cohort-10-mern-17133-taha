@@ -1,0 +1,34 @@
+import { rateLimit, ipKeyGenerator } from "express-rate-limit";
+
+// Limit login attempts per IP
+export const loginIpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  message: {
+    success: false,
+    message: "Too many login attempts. Please try again later.",
+  },
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
+
+// Limit login attempts per account
+export const loginAccountLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  keyGenerator: (req) => {
+    const email = req.body?.email;
+
+    if (typeof email === "string" && email.trim()) {
+      return `account:${email.trim().toLowerCase()}`;
+    }
+
+    return `ip:${ipKeyGenerator(req.ip)}`;
+  },
+  message: {
+    success: false,
+    message: "Too many login attempts for this account. Please try again later.",
+  },
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
