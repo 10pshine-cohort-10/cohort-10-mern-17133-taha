@@ -12,8 +12,8 @@ export const loginIpLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Limit login attempts per account
-export const loginAccountLimiter = rateLimit({
+// Limit login attempts per IP + account
+export const loginIpAccountLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
   keyGenerator: (req) => {
@@ -24,6 +24,27 @@ export const loginAccountLimiter = rateLimit({
     }
 
     return ipKeyGenerator(req.ip);
+  },
+  message: {
+    success: false,
+    message: "Too many login attempts. Please try again later.",
+  },
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
+
+// Limit login attempts per account, regardless of IP
+export const loginAccountLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  keyGenerator: (req) => {
+    const email = req.body?.email;
+
+    if (typeof email === "string" && email.trim()) {
+      return `account:${email.trim().toLowerCase()}`;
+    }
+
+    return `ip:${ipKeyGenerator(req.ip)}`;
   },
   message: {
     success: false,
