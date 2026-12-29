@@ -33,28 +33,6 @@ export const loginIpAccountLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Limit login attempts per account, regardless of IP
-export const loginAccountLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000,
-  limit: 5,
-  keyGenerator: (req) => {
-    const email = req.body?.email;
-
-    if (typeof email === "string" && email.trim()) {
-      return `account:${email.trim().toLowerCase()}`;
-    }
-
-    return `ip:${ipKeyGenerator(req.ip)}`;
-  },
-  message: {
-    success: false,
-    message:
-      "Too many login attempts for this account. Please try again later.",
-  },
-  standardHeaders: "draft-7",
-  legacyHeaders: false,
-});
-
 // Limit signup attempts per IP
 export const signupIpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
