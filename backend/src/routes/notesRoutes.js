@@ -1,7 +1,7 @@
 import express from "express";
 import { getAllNotes, getNoteById, createNote, updateNote, deleteNote } from "../controllers/notesController.js";
 import middleware from "../Middleware/UserMiddleware.js";
-import { noteWriteLimiter } from "../Middleware/rateLimiter";
+import { noteWriteLimiter } from "../Middleware/rateLimiter.js";
 
 const router = express.Router();
 
