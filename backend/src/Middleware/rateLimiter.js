@@ -66,3 +66,14 @@ export const signupIpLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
 });
+
+export const noteWriteLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  message: {
+    success: false,
+    message: "Too many note requests. Please try again later.",
+  },
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
