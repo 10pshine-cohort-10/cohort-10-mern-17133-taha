@@ -1,13 +1,13 @@
 import express from "express";
 import { registerUser, loginUser } from "../controllers/authController.js";
 import middleware from "../Middleware/UserMiddleware.js";
-import { loginIpLimiter, loginAccountLimiter, signupIpLimiter, loginIpAccountLimiter } from "../Middleware/rateLimiter.js";
+import { loginIpLimiter, signupIpLimiter, loginIpAccountLimiter } from "../Middleware/rateLimiter.js";
 
 const router = express.Router();
 
 router.post("/signup", signupIpLimiter, registerUser);
 
-router.post("/login", loginIpLimiter, loginIpAccountLimiter, loginAccountLimiter, loginUser);
+router.post("/login", loginIpLimiter, loginIpAccountLimiter, loginUser);
 
 router.get("/verify", middleware, (req, res) => {
   return res.status(200).json({
