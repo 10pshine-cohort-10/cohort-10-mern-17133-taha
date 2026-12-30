@@ -1,6 +1,7 @@
 import bcrypt from "bcrypt";
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
+import logger from "../config/logger.js";
 
 export async function registerUser(req, res) {
   try {
@@ -48,6 +49,7 @@ export async function registerUser(req, res) {
     });
 
     await newUser.save();
+    logger.info({ userId: newUser._id }, "User registered successfully");
 
     return res.status(201).json({
       success: true,
@@ -62,7 +64,7 @@ export async function registerUser(req, res) {
       });
     }
 
-    console.error("Error in signup controller:", error);
+    logger.error({ err: error }, "Error in signup controller");
 
     return res.status(500).json({
       success: false,
@@ -119,6 +121,8 @@ export async function loginUser(req, res) {
       sameSite: "none",
     });
 
+    logger.info({ userId: user._id }, "User logged in successfully");
+
     return res.status(200).json({
       success: true,
       user: {
@@ -128,7 +132,7 @@ export async function loginUser(req, res) {
       message: "Logged in successfully",
     });
   } catch (error) {
-    console.error("Error in login controller:", error);
+    logger.error({ err: error }, "Error in login controller");
 
     return res.status(500).json({
       success: false,

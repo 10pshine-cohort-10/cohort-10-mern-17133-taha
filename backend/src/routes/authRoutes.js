@@ -2,6 +2,7 @@ import express from "express";
 import { registerUser, loginUser } from "../controllers/authController.js";
 import middleware from "../Middleware/UserMiddleware.js";
 import { loginIpLimiter, signupIpLimiter, loginIpAccountLimiter } from "../Middleware/rateLimiter.js";
+import logger from "../config/logger.js";
 
 const router = express.Router();
 
@@ -42,6 +43,8 @@ router.post("/logout", (req, res) => {
     secure: true,
     sameSite: "none",
   });
+
+  logger.info("User logged out successfully");
 
   return res.status(200).json({
     success: true,

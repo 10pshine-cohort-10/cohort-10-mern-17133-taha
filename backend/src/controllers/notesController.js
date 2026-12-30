@@ -1,4 +1,5 @@
 import Note from "../models/Note.js";
+import logger from "../config/logger.js";
 
 export async function getAllNotes(req, res) {
   try {
@@ -7,7 +8,10 @@ export async function getAllNotes(req, res) {
     }); //newest first, -1 sorts in desc order
     res.status(200).json(notes);
   } catch (error) {
-    console.error("Error in getAllNotes controller", error);
+    logger.error(
+      { err: error, userId: req.user.id },
+      "Error in getAllNotes controller",
+    );
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
@@ -21,13 +25,16 @@ export async function getNoteById(req, res) {
     if (!note) return res.status(404).json({ message: "Note Not Found" });
     res.json(note);
   } catch (error) {
-    console.error("Error in getNoteById controller", error);
     if (error.name === "CastError") {
       return res.status(400).json({
         success: false,
         message: "Invalid note ID",
       });
     }
+    logger.error(
+      { err: error, userId: req.user.id },
+      "Error in getNoteById controller",
+    );
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
@@ -47,15 +54,26 @@ export async function createNote(req, res) {
         message: "Title and content are required",
       });
     }
-    const newNote = new Note({ title: title.trim(), content: content.trim(), userId: req.user.id });
+    const newNote = new Note({
+      title: title.trim(),
+      content: content.trim(),
+      userId: req.user.id,
+    });
     await newNote.save();
+    logger.info(
+      { userId: req.user.id, noteId: newNote._id },
+      "Note created successfully",
+    );
     return res.status(201).json({
       success: true,
       message: "Note created successfully",
       note: newNote,
     });
   } catch (error) {
-    console.error("Error in createNote controller", error);
+    logger.error(
+      { err: error, userId: req.user.id },
+      "Error in createNote controller",
+    );
     res.status(500).json({ message: "Error in creating note" });
   }
 }
@@ -85,7 +103,7 @@ export async function updateNote(req, res) {
         content: content.trim(),
       },
       {
-        new: true,
+        returnDocument: "after",
         runValidators: true,
       },
     );
@@ -93,15 +111,23 @@ export async function updateNote(req, res) {
     if (!updatedNote)
       return res.status(404).json({ message: "Note Not Found" });
 
-    res.status(200).json(updatedNote);
+    logger.info(
+      { userId: req.user.id, noteId: updatedNote._id },
+      "Note updated successfully",
+    );
+
+    return res.status(200).json(updatedNote);
   } catch (error) {
-    console.error("Error in updateNote controller", error);
     if (error.name === "CastError") {
       return res.status(400).json({
         success: false,
         message: "Invalid note ID",
       });
     }
+    logger.error(
+      { err: error, userId: req.user.id },
+      "Error in updateNote controller",
+    );
     res.status(500).json({ message: "Internal Server Error" });
   }
 }
@@ -114,15 +140,24 @@ export async function deleteNote(req, res) {
     });
     if (!deletedNote)
       return res.status(404).json({ message: "Note Not Found" });
-    res.status(200).json({ message: "Note Deleted Succesfully!" });
+
+    logger.info(
+      { userId: req.user.id, noteId: deletedNote._id },
+      "Note deleted successfully",
+    );
+
+    return res.status(200).json({ message: "Note Deleted Succesfully!" });
   } catch (error) {
-    console.error("Error in deleteNote controller", error);
     if (error.name === "CastError") {
       return res.status(400).json({
         success: false,
         message: "Invalid note ID",
       });
     }
+    logger.error(
+      { err: error, userId: req.user.id },
+      "Error in deleteNote controller",
+    );
     res.status(500).json({ message: "Internal Server Error" });
   }
 }

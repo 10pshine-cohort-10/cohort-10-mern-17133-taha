@@ -1,5 +1,6 @@
 import User from "../models/User.js";
 import jwt from "jsonwebtoken";
+import logger from "../config/logger.js";
 
 const middleware = async (req, res, next) => {
   try {
@@ -46,7 +47,7 @@ const middleware = async (req, res, next) => {
       });
     }
 
-    console.error("Error in user middleware:", error);
+    logger.error({ err: error }, "Error in user middleware");
 
     return res.status(500).json({
       success: false,
