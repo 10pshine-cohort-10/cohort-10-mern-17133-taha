@@ -1,4 +1,3 @@
-
 import { expect } from "chai";
 import sinon from "sinon";
 import mongoose from "mongoose";
@@ -14,7 +13,6 @@ describe("Database Connection - connectDB", function () {
 
     originalMongoURI = process.env.MONGO_URI;
     process.env.MONGO_URI = "mongodb://localhost:27017/test";
-
   });
 
   afterEach(function () {
@@ -28,27 +26,35 @@ describe("Database Connection - connectDB", function () {
   });
 
   it("should connect to MongoDB successfully", async function () {
-    const connectStub = sandbox.stub(mongoose, "connect").resolves();
-    const logStub = sandbox.stub(logger, "info");
+    try {
+      const connectStub = sandbox.stub(mongoose, "connect").resolves();
+      const logStub = sandbox.stub(logger, "info");
 
-    await connectDB();
+      await connectDB();
 
-    expect(connectStub.calledOnce).to.be.true;
-    expect(connectStub.calledWith(process.env.MONGO_URI)).to.be.true;
-    expect(logStub.calledOnce).to.be.true;
+      expect(connectStub.calledOnce).to.be.true;
+      expect(connectStub.calledWith(process.env.MONGO_URI)).to.be.true;
+      expect(logStub.calledOnce).to.be.true;
+    } catch (error) {
+      throw error;
+    }
   });
 
   it("should handle database connection failures", async function () {
-    const error = new Error("Database connection failed");
+    try {
+      const error = new Error("Database connection failed");
 
-    sandbox.stub(mongoose, "connect").rejects(error);
-    const fatalStub = sandbox.stub(logger, "fatal");
-    const exitStub = sandbox.stub(process, "exit");
+      sandbox.stub(mongoose, "connect").rejects(error);
+      const fatalStub = sandbox.stub(logger, "fatal");
+      const exitStub = sandbox.stub(process, "exit");
 
-    await connectDB();
+      await connectDB();
 
-    expect(fatalStub.calledOnce).to.be.true;
-    expect(fatalStub.firstCall.args[0].err).to.equal(error);
-    expect(exitStub.calledOnceWith(1)).to.be.true;
+      expect(fatalStub.calledOnce).to.be.true;
+      expect(fatalStub.firstCall.args[0].err).to.equal(error);
+      expect(exitStub.calledOnceWith(1)).to.be.true;
+    } catch (error) {
+      throw error;
+    }
   });
 });

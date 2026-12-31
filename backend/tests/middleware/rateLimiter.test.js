@@ -22,19 +22,16 @@ describe("Rate Limiter Middleware", function () {
   }
 
   describe("Login IP Limiter", function () {
-    it("should allow requests within the limit", async function () {
+    it("should allow requests within the limit and block requests exceeding it", async function () {
       const app = createApp(loginIpLimiter);
 
+      // First 20 requests should be allowed.
       for (let i = 0; i < 20; i++) {
         const response = await request(app).post("/");
         expect(response.status).to.equal(200);
       }
-    });
 
-    it("should block requests exceeding the limit", async function () {
-      const app = createApp(loginIpLimiter);
-
-      // The previous test has already used 20 requests.
+      // Request 21 should be blocked.
       const response = await request(app).post("/");
 
       expect(response.status).to.equal(429);
