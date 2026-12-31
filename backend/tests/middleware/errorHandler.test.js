@@ -1,0 +1,83 @@
+import { expect } from "chai";
+import sinon from "sinon";
+import logger from "../../src/config/logger.js";
+import errorHandler from "../../src/Middleware/errorHandler.js";
+
+describe("Global Error Handler", function () {
+  let sandbox;
+  let req;
+  let res;
+  let next;
+
+  beforeEach(function () {
+    sandbox = sinon.createSandbox();
+
+    req = {
+      method: "POST",
+      originalUrl: "/api/notes",
+    };
+
+    res = {
+      headersSent: false,
+      status: sandbox.stub().returnsThis(),
+      json: sandbox.stub().returnsThis(),
+    };
+
+    next = sandbox.stub();
+    sandbox.stub(logger, "error");
+  });
+
+  afterEach(function () {
+    sandbox.restore();
+  });
+
+  it("should handle malformed JSON errors", function () {
+    const error = {
+      type: "entity.parse.failed",
+    };
+
+    errorHandler(error, req, res, next);
+
+    expect(res.status.calledWith(400)).to.be.true;
+    expect(res.json.firstCall.args[0]).to.deep.equal({
+      success: false,
+      message: "Invalid JSON payload",
+    });
+  });
+
+  it("should handle unexpected server errors", function () {
+    const error = new Error("Something went wrong");
+
+    errorHandler(error, req, res, next);
+
+    expect(res.status.calledWith(500)).to.be.true;
+    expect(res.json.firstCall.args[0]).to.deep.equal({
+      success: false,
+      message: "Internal Server Error",
+    });
+  });
+
+  it("should log errors with request information", function () {
+    const error = new Error("Database failure");
+
+    errorHandler(error, req, res, next);
+
+    expect(logger.error.calledOnce).to.be.true;
+    expect(logger.error.firstCall.args[0]).to.include({
+      method: "POST",
+      url: "/api/notes",
+    });
+  });
+
+  it("should pass errors to the next handler when headers have already been sent", function () {
+    const error = new Error("Headers already sent");
+    res.headersSent = true;
+
+    errorHandler(error, req, res, next);
+
+    expect(next.calledOnceWith(error)).to.be.true;
+    expect(res.status.called).to.be.false;
+    expect(res.json.called).to.be.false;
+    expect(logger.error.called).to.be.false;
+  });
+});
