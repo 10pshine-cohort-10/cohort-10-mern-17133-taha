@@ -3,6 +3,15 @@ import User from "../models/User.js";
 import jwt from "jsonwebtoken";
 import logger from "../config/logger.js";
 
+const isProduction = process.env.NODE_ENV === "production";
+
+const cookieOptions = {
+  httpOnly: true,
+  maxAge: 30 * 60 * 1000, //easy notation to change
+  secure: isProduction,
+  sameSite: isProduction ? "none" : "lax",
+};
+
 export async function registerUser(req, res) {
   try {
     const { name, email, password } = req.body ?? {};
@@ -114,12 +123,7 @@ export async function loginUser(req, res) {
       expiresIn: "30m",
     });
 
-    res.cookie("token", token, {
-      httpOnly: true,
-      maxAge: 30 * 60 * 1000, // 30 minutes, easy notation to change
-      secure: true,
-      sameSite: "none",
-    });
+    res.cookie("token", token, cookieOptions);
 
     logger.info({ userId: user._id }, "User logged in successfully");
 

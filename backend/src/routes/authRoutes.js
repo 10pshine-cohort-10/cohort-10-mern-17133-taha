@@ -37,11 +37,12 @@ router.post("/logout", (req, res) => {
       message: "Forbidden origin",
     });
   }
+  const isProduction = process.env.NODE_ENV === "production";
 
   res.clearCookie("token", {
     httpOnly: true,
-    secure: true,
-    sameSite: "none",
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
   });
 
   logger.info("User logged out successfully");

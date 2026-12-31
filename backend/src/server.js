@@ -9,6 +9,7 @@ import cookieParser from "cookie-parser";
 import requestLogger from "./Middleware/requestLogger.js";
 import logger from "./config/logger.js";
 import errorHandler from "./Middleware/errorHandler.js";
+import cors from "cors";
 
 dotenv.config();
 
@@ -18,12 +19,21 @@ if (!process.env.KEY) {
 }
 
 const app = express();
-app.use(requestLogger);
 const PORT = process.env.PORT || 5001;
 
-//cors (in future)
+const trustedOrigins = process.env.TRUSTED_ORIGINS
+  ?.split(",")
+  .map((origin) => origin.trim());
+
+app.use(
+  cors({
+    origin: trustedOrigins,
+    credentials: true,
+  }),
+);
+
+app.use(requestLogger);
 app.use(express.json());
-//rate limit (in future)
 app.use(cookieParser());
 
 app.use("/api/auth", authRoutes);
