@@ -45,6 +45,27 @@ describe("Global Error Handler", function () {
     });
   });
 
+  it("should not log sensitive data from parser errors", function () {
+    const sensitivePassword = "SyntheticPassword123!";
+
+    const error = {
+      type: "entity.parse.failed",
+      message: `Unexpected token ${sensitivePassword}`,
+      stack: `SyntaxError: ${sensitivePassword}`,
+      body: `{"password":${sensitivePassword}}`,
+    };
+
+    errorHandler(error, req, res, next);
+
+    const loggedData = JSON.stringify(logger.error.firstCall.args);
+
+    expect(loggedData).not.to.include(sensitivePassword);
+    expect(loggedData).to.include("entity.parse.failed");
+    expect(loggedData).to.include("Request parsing error");
+
+    expect(res.status.calledWith(400)).to.be.true;
+  });
+
   it("should handle oversized request body errors", function () {
     const error = {
       type: "entity.too.large",
