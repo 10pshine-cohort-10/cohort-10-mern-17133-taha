@@ -45,6 +45,48 @@ describe("Global Error Handler", function () {
     });
   });
 
+  it("should handle oversized request body errors", function () {
+    const error = {
+      type: "entity.too.large",
+    };
+
+    errorHandler(error, req, res, next);
+
+    expect(res.status.calledWith(413)).to.be.true;
+    expect(res.json.firstCall.args[0]).to.deep.equal({
+      success: false,
+      message: "Request body too large",
+    });
+  });
+
+  it("should handle unsupported charset errors", function () {
+    const error = {
+      type: "charset.unsupported",
+    };
+
+    errorHandler(error, req, res, next);
+
+    expect(res.status.calledWith(415)).to.be.true;
+    expect(res.json.firstCall.args[0]).to.deep.equal({
+      success: false,
+      message: "Unsupported request encoding or charset",
+    });
+  });
+
+  it("should handle unsupported content encoding errors", function () {
+    const error = {
+      type: "encoding.unsupported",
+    };
+
+    errorHandler(error, req, res, next);
+
+    expect(res.status.calledWith(415)).to.be.true;
+    expect(res.json.firstCall.args[0]).to.deep.equal({
+      success: false,
+      message: "Unsupported request encoding or charset",
+    });
+  });
+
   it("should handle unexpected server errors", function () {
     const error = new Error("Something went wrong");
 

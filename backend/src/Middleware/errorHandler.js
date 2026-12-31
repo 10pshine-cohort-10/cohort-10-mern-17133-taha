@@ -21,6 +21,23 @@ export default function errorHandler(error, req, res, next) {
     });
   }
 
+  if (error.type === "entity.too.large") {
+    return res.status(413).json({
+      success: false,
+      message: "Request body too large",
+    });
+  }
+
+  if (
+    error.type === "charset.unsupported" ||
+    error.type === "encoding.unsupported"
+  ) {
+    return res.status(415).json({
+      success: false,
+      message: "Unsupported request encoding or charset",
+    });
+  }
+
   return res.status(500).json({
     success: false,
     message: "Internal Server Error",

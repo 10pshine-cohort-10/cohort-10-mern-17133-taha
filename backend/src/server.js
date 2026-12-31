@@ -4,6 +4,7 @@ import dotenv from "dotenv";
 import authRoutes from "./routes/authRoutes.js";
 import notesRoutes from "./routes/notesRoutes.js";
 import User from "./models/User.js";
+import { startServer } from "./config/startServer.js";
 import cookieParser from "cookie-parser";
 import requestLogger from "./Middleware/requestLogger.js";
 import logger from "./config/logger.js";
@@ -33,9 +34,7 @@ app.use(errorHandler);
 connectDB()
   .then(() => User.init())
   .then(() => {
-    app.listen(PORT, () => {
-      logger.info(`Server started on port ${PORT}`);
-    });
+    startServer(app, PORT, logger);
   })
   .catch((error) => {
     logger.fatal({ err: error }, "Server startup failed");
