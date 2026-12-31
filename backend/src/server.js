@@ -7,6 +7,7 @@ import User from "./models/User.js";
 import cookieParser from "cookie-parser";
 import requestLogger from "./Middleware/requestLogger.js";
 import logger from "./config/logger.js";
+import errorHandler from "./Middleware/errorHandler.js";
 
 dotenv.config();
 
@@ -27,33 +28,7 @@ app.use(cookieParser());
 app.use("/api/auth", authRoutes);
 app.use("/api/notes", notesRoutes);
 
-// Global error handling middleware
-app.use((error, req, res, next) => {
-  if (res.headersSent) {
-    return next(error);
-  }
-
-  logger.error(
-    {
-      err: error,
-      method: req.method,
-      url: req.originalUrl,
-    },
-    "Request error",
-  );
-
-  if (error.type === "entity.parse.failed") {
-    return res.status(400).json({
-      success: false,
-      message: "Invalid JSON payload",
-    });
-  }
-
-  return res.status(500).json({
-    success: false,
-    message: "Internal Server Error",
-  });
-});
+app.use(errorHandler);
 
 connectDB()
   .then(() => User.init())
