@@ -1,11 +1,11 @@
 import { Toaster } from "react-hot-toast";
-import LoginPage from "./pages/LoginPage";
+import SignupPage from "./pages/SignupPage.jsx";
 
 function App() {
   return (
     <>
       <Toaster position="top-center" />
-      <LoginPage />
+      <SignupPage />
     </>
   );
 }
