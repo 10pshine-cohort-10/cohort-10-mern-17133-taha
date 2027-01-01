@@ -16,9 +16,12 @@ const SignupPage = () => {
     setLoading(true);
     try {
       const response = await fetch(`${api}/auth/signup`, { method: "POST", headers: {"Content-Type": "application/json",}, credentials: "include", body: JSON.stringify({ name, email, password }),});
-      const data = await response.json();
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Signup failed.");
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(data?.message || `Signup failed (HTTP ${response.status}).`);
+      }
+      if (!data?.success) {
+        throw new Error(data?.message || "Signup failed.");
       }
       toast.success(data.message || "Account created successfully.");
       setName("");
