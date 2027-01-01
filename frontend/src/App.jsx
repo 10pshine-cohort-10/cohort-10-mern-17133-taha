@@ -1,9 +1,12 @@
+import { Toaster } from "react-hot-toast";
+import LoginPage from "./pages/LoginPage";
+
 function App() {
   return (
-    <main>
-      <h1>Notes App</h1>
-      <p>Frontend is under development.</p>
-    </main>
+    <>
+      <Toaster position="top-center" />
+      <LoginPage />
+    </>
   );
 }
 
