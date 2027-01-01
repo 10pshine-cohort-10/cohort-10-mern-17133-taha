@@ -15,9 +15,12 @@ const LoginPage = () => {
     setLoading(true);
     try {
       const response = await fetch(`${api}/auth/login`, {method: "POST", headers: {"Content-Type": "application/json"}, credentials: "include", body: JSON.stringify({ email, password })});
-      const data = await response.json();
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Login failed.");
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(data?.message || `Login failed (HTTP ${response.status}).`);
+      }
+      if (!data?.success) {
+        throw new Error(data?.message || "Login failed.");
       }
       toast.success("Logged in successfully.");
       console.log("Logged in user:", data.user);
