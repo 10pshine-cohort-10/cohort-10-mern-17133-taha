@@ -1,13 +1,14 @@
 import { BrowserRouter, Routes, Route, Navigate, useNavigate} from "react-router-dom";
 import { Toaster, toast } from "react-hot-toast";
-import { AuthProvider, useAuth } from "./context/AuthContext";
+import { AuthProvider } from "./context/AuthContext";
+import { useAuth } from "../context/authContext.js";
 import ProtectedRoute from "./components/ProtectedRoute";
 import PublicRoute from "./components/PublicRoute";
 import LoginPage from "./pages/LoginPage";
 import SignupPage from "./pages/SignupPage";
 
 function ProtectedPage() {
-  const { user, logout } = useAuth();
+  const { logout } = useAuth();
   const navigate = useNavigate();
   const handleLogout = async () => {
     try {
