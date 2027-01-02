@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 import { Eye, EyeOff } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
 
 const api = import.meta.env.VITE_API_URL || "http://localhost:5001/api";
 
@@ -9,6 +11,8 @@ const LoginPage = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const navigate = useNavigate();
+  const { login } = useAuth();
 
   const handleLogin = async (e) => {
     e.preventDefault();
@@ -22,8 +26,9 @@ const LoginPage = () => {
       if (!data?.success) {
         throw new Error(data?.message || "Login failed.");
       }
+      login(data.user);
       toast.success("Logged in successfully.");
-      console.log("Logged in user:", data.user);
+      navigate("/home", { replace: true });
     }catch (err) {
       toast.error(
         err.message === "Failed to fetch"? "Unable to connect to the server.": err.message,
