@@ -15,16 +15,20 @@ const DashboardPage = () => {
   const navigate = useNavigate();
   const [notes, setNotes] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [saving, setSaving] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
 
   const fetchNotes = useCallback(async () => {
+    setLoading(true);
+    setLoadError("");
+
     try {
       const data = await getNotes();
       setNotes(data);
     } catch (error) {
-      toast.error(error.message || "Unable to load notes.");
+      setLoadError(error.message || "Unable to load notes.");
     } finally {
       setLoading(false);
     }
@@ -87,6 +91,16 @@ const DashboardPage = () => {
           <p className="py-12 text-center text-sm text-gray-500">
             Loading notes...
           </p>
+        ) : loadError ? (
+          <div className="py-12 text-center">
+            <p className="mb-4 text-sm text-red-600">{loadError}</p>
+            <button
+              type="button" onClick={fetchNotes}
+              className="rounded-md bg-black px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-gray-800"
+            >
+              Try Again
+            </button>
+          </div>
         ) : filteredNotes.length === 0 ? (
           <div className="rounded-lg border border-dashed border-gray-300 bg-white px-5 py-16 text-center">
             <h2 className="text-lg font-semibold text-gray-800">
